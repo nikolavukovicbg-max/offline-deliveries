@@ -6,7 +6,7 @@
 <title>Offline deliveries</title>
 <script>
 // ▼▼▼ Nalepi /exec link između navodnika. Kodove NE upisuj ovde, stranica je javna.
-var PORTAL_URL = "https://script.google.com/macros/s/.../exechttps://script.google.com/a/macros/glovoapp.com/s/AKfycbxyVuLw-w1CUPRGJ1PXgG21zi4RDb5MCMbDO82wUVcSH0_8KDEtRmGWWLyrm6HTr-en/exec
+var PORTAL_URL = "https://script.google.com/a/macros/glovoapp.com/s/AKfycbxyVuLw-w1CUPRGJ1PXgG21zi4RDb5MCMbDO82wUVcSH0_8KDEtRmGWWLyrm6HTr-en/exec";
 </script>
 <style>
 *{box-sizing:border-box}[hidden]{display:none!important}
