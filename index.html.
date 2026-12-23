@@ -6,7 +6,7 @@
 <title>Offline deliveries</title>
 <script>
 // ▼▼▼ Nalepi /exec link između navodnika. Kodove NE upisuj ovde, stranica je javna.
-var PORTAL_URL = "";
+var PORTAL_URL = "var PORTAL_URL = "https://script.google.com/macros/s/.../exec";";
 // ▲▲▲
 </script>
 <style>
