@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Offline deliveries</title>
+<script>
+// ▼▼▼ Nalepi /exec link između navodnika. Kodove NE upisuj ovde, stranica je javna.
+var PORTAL_URL = "";
+// ▲▲▲
+</script>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#f7f9fb;color:#0f1b33;font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:40px 16px}
+section{background:#fff;border:1px solid #dfe5ee;border-radius:16px;padding:24px;margin-top:20px}
+h1{font-size:26px;margin:0}h2{font-size:18px;margin:0 0 8px}p{margin:8px 0 16px}
+a.go,button{display:inline-block;font:inherit;font-weight:600;border:0;border-radius:8px;background:#00806a;color:#fff;padding:12px 20px;text-decoration:none;cursor:pointer}
+button:disabled{opacity:.5}input{font:inherit;padding:10px;border:1px solid #9aa6b8;border-radius:8px;width:100%;max-width:300px;display:block;margin:4px 0 14px}
+ul{padding-left:20px}li{margin:6px 0}.err{color:#b3261e}
+</style>
+</head>
+<body><main>
+<h1>Offline deliveries</h1>
+<section><h2>Alat je na novoj adresi</h2><p>Dostave se od sada unose u portalu.</p>
+<a class="go" id="go" target="_top">Otvori portal</a><p class="err" id="noUrl" hidden>Link ka portalu još nije upisan u ovaj fajl (PORTAL_URL).</p></section>
+<section id="old" hidden><h2>Tvoji stari unosi</h2>
+<p>Ove dostave su ostale samo u ovom browseru. Pošalji ih na odobrenje da se ne izgube.</p>
+<ul id="list"></ul>
+<label>Pristupni kod<input id="code" type="password" autocomplete="off"></label>
+<button id="send">Pošalji na odobrenje</button><p id="msg" role="status"></p></section>
+</main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},ok=/^https:\/\/script\.google\.com\/.+\/exec$/.test(PORTAL_URL);
+if(ok)$("go").href=PORTAL_URL;else{$("go").hidden=true;$("noUrl").hidden=false}
+var S={},sent={};
+try{S=JSON.parse(localStorage.getItem("offline-deliveries-km-v1"))||{}}catch(e){}
+try{sent=JSON.parse(localStorage.getItem("od-moved"))||{}}catch(e){}
+var rows=(S.rows||[]).filter(function(r){return r.courierId||r.content||r.km}),changed=false;
+rows.forEach(function(r){if(!r.key){r.key=Math.random().toString(36).slice(2,10)+Date.now().toString(36);changed=true}});
+if(changed)try{localStorage.setItem("offline-deliveries-km-v1",JSON.stringify(S))}catch(e){}
+function draw(){
+  $("list").textContent="";
+  rows.forEach(function(r){var li=document.createElement("li"),full=r.courierId&&Number(r.km)>0;
+    li.textContent=[r.date,r.courierId||"bez Courier ID",r.content,(r.pickup||"")+" → "+(r.dropoff||""),r.km?r.km+" km":"bez km"].filter(Boolean).join(", ")+
+      (sent[r.key]?" ✓ poslato":full?"":" (nepotpuno, unesi ručno u portalu)");$("list").appendChild(li)});
+  $("send").disabled=!ok||!todo().length}
+function todo(){return rows.filter(function(r){return !sent[r.key]&&r.courierId&&Number(r.km)>0})}
+function call(body){return new Promise(function(yes,no){
+  var cb="mv"+Date.now()+Math.floor(Math.random()*1e6),s=document.createElement("script");
+  var t=setTimeout(function(){no(new Error("Skripta ne odgovara. Pokušaj ponovo."))},40000);
+  window[cb]=function(r){clearTimeout(t);s.remove();r&&r.ok?yes(r):no(new Error(r&&r.error||"Nepoznata greška"))};
+  s.onerror=function(){clearTimeout(t);no(new Error("Portal nije dostupan."))};
+  s.src=PORTAL_URL+"?callback="+cb+"&payload="+encodeURIComponent(JSON.stringify(body));document.head.appendChild(s)})}
+$("send").onclick=async function(){
+  var c=$("code").value.trim(),q=todo(),n=0;$("msg").className="";
+  if(!c){$("msg").textContent="Upiši pristupni kod.";return}
+  $("send").disabled=true;
+  try{for(var i=0;i<q.length;i++){var r=q[i];$("msg").textContent="Šaljem "+(i+1)+" od "+q.length+"…";
+    await call({token:c,action:"submit",request:{key:r.key,requester:r.requester,courierId:String(r.courierId).trim(),date:r.date,time:(r.time||"").slice(0,5),team:r.team,content:r.content,pickup:r.pickup,dropoff:r.dropoff,km:r.km}});
+    sent[r.key]=1;n++;try{localStorage.setItem("od-moved",JSON.stringify(sent))}catch(e){}}
+    $("msg").textContent="Poslato: "+n+". Dostave čekaju odobrenje."
+  }catch(e){$("msg").className="err";$("msg").textContent="Poslato: "+n+". Greška: "+e.message}
+  draw()};
+if(rows.length){$("old").hidden=false;draw()}
+})();
+</script></body></html>
